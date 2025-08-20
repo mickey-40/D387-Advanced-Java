@@ -6,9 +6,7 @@ RUN npm install && npm run build
 
 # Stage 2: Build Spring Boot back end
 FROM maven:3.8.6-eclipse-temurin-17 AS backend-build
-
 WORKDIR /app
-
 COPY pom.xml .
 COPY src ./src
 
