@@ -23,7 +23,7 @@
   <div class="scene" id="welcome">
     <article class="content">
 
- 
+
 
       <div class="row">
         <div class=""col-12>
@@ -58,7 +58,7 @@
               </div>
               </form>
 
-        
+
         </div>
       </div>
 
@@ -75,7 +75,13 @@
                 </td>
                 <td>
                   <strong>Room #: {{room.roomNumber}}</strong><br/>
-                  <strong>Price: ${{room.price}}</strong>
+<!--                  <strong>Price: ${{room.price}}</strong>-->
+                  <div>
+                    <p><strong>Price in USD: ${{room.price}}</strong></p>
+                    <p><strong>Price in CAD: C${{room.price}}</strong></p>
+                    <p><strong>Price in EUR: €{{room.price}}</strong></p>
+                  </div>
+
                 </td>
                 <td>
                   <button type="submit" class="btn btn-primary" (click)="reserveRoom(room.id)">Reserve</button>
