@@ -1,12 +1,83 @@
-<!DOCTYPE html><html lang="en"><head>
+<!doctype html>
+<html lang="en">
+<head>
   <meta charset="utf-8">
   <title>LandonHotelApp</title>
   <base href="/">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
-<link rel="stylesheet" href="styles.ef46db3751d8e999.css"></head>
-<body>
-  <app-root></app-root>
-<script src="runtime.ece47b50302ba370.js" type="module"></script><script src="polyfills.fbf29e777c84cb79.js" type="module"></script><script src="main.0f65145925b28bc3.js" type="module"></script>
+  <link rel="stylesheet" href="styles.ef46db3751d8e999.css">
+  <style>
+    /* Subtle banner that blends with the page */
+    .rubric-banner{
+      background: rgba(255,255,255,0.92);
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 12px auto;
+      max-width: 1200px;
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    #welcomeText { font-size: 28px; margin: 12px 0 8px; }
+    .muted { color:#333; font-size:14px; }
 
-</body></html>
+    .lang .btn {
+      padding: 6px 10px;
+      border: 1px solid #222;
+      border-radius: 6px;
+      background:#fff;
+      cursor:pointer;
+    }
+    .lang .btn + .btn { margin-left: 8px; }
+    .lang .btn.active { background:#222; color:#fff; }
+  </style>
+</head>
+<body>
+
+<div class="rubric-banner" role="region" aria-label="Localization and presentation time">
+  <div class="lang" id="langControls">
+    <button class="btn" id="btn-en" type="button">English</button>
+    <button class="btn" id="btn-fr" type="button">Français</button>
+  </div>
+  <h1 id="welcomeText">...</h1>
+  <div class="muted">
+    Online live presentation time: <span id="presentation"></span>
+  </div>
+</div>
+
+<app-root></app-root>
+
+<script src="runtime.ece47b50302ba370.js" type="module"></script>
+<script src="polyfills.fbf29e777c84cb79.js" type="module"></script>
+<script src="main.0f65145925b28bc3.js" type="module"></script>
+
+<script>
+  (async function () {
+    let messages = { en: '', fr: '' };
+    try {
+      const res = await fetch('/api/welcome', { headers: { 'Accept': 'application/json' }});
+      messages = await res.json();
+    } catch (e) { console.error('Failed to load welcome', e); }
+
+    const welcomeEl = document.getElementById('welcomeText');
+    const btnEn = document.getElementById('btn-en');
+    const btnFr = document.getElementById('btn-fr');
+
+    function setLang(lang) {
+      welcomeEl.textContent = (messages && (messages[lang] || messages.en)) || '';
+      btnEn.classList.toggle('active', lang === 'en');
+      btnFr.classList.toggle('active', lang === 'fr');
+    }
+
+    btnEn.addEventListener('click', () => setLang('en'));
+    btnFr.addEventListener('click', () => setLang('fr'));
+    setLang('en'); // default
+
+    try {
+      const times = await fetch('/api/presentation-times', { headers: { 'Accept': 'application/json' }}).then(r => r.json());
+      const line = Object.entries(times).map(([k, v]) => `${k}: ${v}`).join(' | ');
+      document.getElementById('presentation').textContent = line;
+    } catch (e) { console.error('Failed to load times', e); }
+  })();
+</script>
+</body>
+</html>
